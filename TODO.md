@@ -2,6 +2,10 @@
 
 Current milestone: solar panel + block entity on Fabric 1.20.1.
 
+## Completed
+
+- [x] Solar panel + block entity on Fabric 1.20.1
+
 ## Planned content
 
 - [ ] Hydrogen production chain (electrolysis or equivalent)

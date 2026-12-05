@@ -6,7 +6,7 @@ Minecraft mod that adds green energy generation.
 
 - Supported generation types: solar, hydrogen, geothermal.
 - Wind, hydro, and nuclear are explicitly out of scope for now. Do not add related blocks, items, recipes, or APIs unless the user explicitly asks for them.
-- The current milestone is the solar panel and its block entity. Everything else belongs in `TODO.md`.
+- The solar panel and its block entity are implemented for Fabric 1.20.1. All further content belongs in `TODO.md`.
 
 ## Branch and target matrix
 
@@ -104,3 +104,5 @@ Future `1.21.1` and `26.1` branches use Architectury:
 13. Windows line endings can break wrapper scripts. Keep `.gitattributes` rules and do not rewrite `gradlew` with CRLF.
 14. 26.1 removed the need for mappings but not for loader metadata. Update `fabric.mod.json` / `neoforge.mods.toml` Java and Minecraft constraints.
 15. Version branches diverge. Cherry-pick or port deliberately; a blind merge will carry incompatible registry and API changes.
+16. The wrapper currently points at `mirrors.cloud.tencent.com` because the official Gradle download redirects to GitHub, which is unreliable on this machine. Do not replace it with `services.gradle.org` without re-testing the download.
+17. With the configuration cache enabled, do not capture `project` inside `processResources` or `jar` execution closures. Snapshot values such as the mod version and archive name at configuration time.
