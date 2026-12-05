@@ -25,9 +25,9 @@ Minecraft mod that adds green energy generation.
 
 | Branch | Gradle | Gradle JVM | Java compile target |
 |---|---|---|---|
-| `main` / `1.20.1` | `9.8.2` | JDK 21 or 25 | 17 |
+| `main` / `1.20.1` | `9.4.1` | JDK 21 | 17 |
 | `1.21.1` | `9.2.1` | JDK 21 | 21 |
-| `26.1` / `26.1.2` | `9.8.2` | JDK 25 | 25 |
+| `26.1` / `26.1.2` | `9.9.3` | JDK 25 | 25 |
 
 - JDK 17, 21, and 25 are installed locally. JDK 8 and 11 must not run Gradle.
 - Always use the repository Gradle wrapper. Do not run the globally installed Gradle.
@@ -80,7 +80,7 @@ Future `1.21.1` and `26.1` branches use Architectury:
 
 ## 1.20.1 build facts
 
-- Fabric Loom plugin: `net.fabricmc.fabric-loom-remap` `1.19.7`
+- Fabric Loom plugin: `net.fabricmc.fabric-loom-remap` `1.16.3`
 - Minecraft: `1.20.1`
 - Fabric Loader: `0.20.1`
 - Fabric API: `0.92.13+1.20.1`
