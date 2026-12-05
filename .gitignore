@@ -19,6 +19,7 @@ run/
 
 # Local machine configuration
 local.properties
+AGENTS.local.md
 
 # OS files
 .DS_Store

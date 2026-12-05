@@ -2,6 +2,8 @@
 
 Minecraft mod that adds green energy generation.
 
+Machine-specific setup is recorded in `AGENTS.local.md` (gitignored). Read it when present for installed JDKs, proxy settings, shell commands, and wrapper download workarounds.
+
 ## Scope
 
 - Supported generation types: solar, hydrogen, geothermal.
@@ -29,11 +31,11 @@ Minecraft mod that adds green energy generation.
 | `1.21.1` | `9.2.1` | JDK 21 | 21 |
 | `26.1` / `26.1.2` | `9.9.3` | JDK 25 | 25 |
 
-- JDK 17, 21, and 25 are installed locally. JDK 8 and 11 must not run Gradle.
+- Use a JDK that satisfies the branch requirements. JDK 8 and 11 must not run Gradle.
 - Always use the repository Gradle wrapper. Do not run the globally installed Gradle.
-- Do not commit machine-specific JDK paths. Configure extra toolchains in the user-level Gradle properties or IDE instead.
-- Check toolchain detection with `.\gradlew.bat -q javaToolchains`.
-- On Windows use `.\gradlew.bat`; do not use Unix `./gradlew` in shell instructions.
+- Do not commit machine-specific JDK paths. Configure extra toolchains in user-level Gradle properties or the IDE instead.
+- Check toolchain detection with the wrapper's `javaToolchains` task.
+- Use the wrapper form for the current shell; see `AGENTS.local.md` for this machine's exact command.
 
 ## Commands
 
@@ -104,5 +106,5 @@ Future `1.21.1` and `26.1` branches use Architectury:
 13. Windows line endings can break wrapper scripts. Keep `.gitattributes` rules and do not rewrite `gradlew` with CRLF.
 14. 26.1 removed the need for mappings but not for loader metadata. Update `fabric.mod.json` / `neoforge.mods.toml` Java and Minecraft constraints.
 15. Version branches diverge. Cherry-pick or port deliberately; a blind merge will carry incompatible registry and API changes.
-16. The wrapper currently points at `mirrors.cloud.tencent.com` because the official Gradle download redirects to GitHub, which is unreliable on this machine. Do not replace it with `services.gradle.org` without re-testing the download.
+16. Do not change the wrapper distribution URL without verifying that the new host is reachable from the build environment; this machine's mirror details are in `AGENTS.local.md`.
 17. With the configuration cache enabled, do not capture `project` inside `processResources` or `jar` execution closures. Snapshot values such as the mod version and archive name at configuration time.
