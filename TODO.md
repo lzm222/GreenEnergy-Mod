@@ -1,0 +1,33 @@
+# GreenEnergy Roadmap
+
+Current milestone: solar panel + block entity on Fabric 1.20.1.
+
+## Planned content
+
+- [ ] Hydrogen production chain (electrolysis or equivalent)
+- [ ] Hydrogen storage
+- [ ] Hydrogen generator
+- [ ] Geothermal probe / heat source detection
+- [ ] Geothermal generator
+- [ ] Solar panel tiers and upgrades
+- [ ] Night-time or dimension-specific solar behavior, if designed
+- [ ] Recipes, loot tables, tags, advancements
+- [ ] Custom creative tab
+- [ ] Config options
+- [ ] Energy display / GUI
+- [ ] Optional Jade or TOP integration
+
+## Ports and infrastructure
+
+- [ ] 1.21.1 Architectury branch for Fabric + NeoForge
+- [ ] 26.1.2 Architectury branch for Fabric + NeoForge
+- [ ] Automated builds for each branch and loader
+- [ ] Game tests or integration tests for energy generation
+
+## Not planned
+
+These are out of scope unless the user explicitly changes the scope:
+
+- Wind power
+- Hydro power
+- Nuclear power

@@ -1,0 +1,106 @@
+# GreenEnergy
+
+Minecraft mod that adds green energy generation.
+
+## Scope
+
+- Supported generation types: solar, hydrogen, geothermal.
+- Wind, hydro, and nuclear are explicitly out of scope for now. Do not add related blocks, items, recipes, or APIs unless the user explicitly asks for them.
+- The current milestone is the solar panel and its block entity. Everything else belongs in `TODO.md`.
+
+## Branch and target matrix
+
+| Branch | Minecraft | Loaders | Status |
+|---|---|---|---|
+| `main` | `1.20.1` | Fabric | Active, first target |
+| `1.21.1` | `1.21.1` | Fabric + NeoForge | LTS, created later |
+| `26.1` | `26.1.2` | Fabric + NeoForge | Non-LTS, created later |
+
+- The `26.1` branch must use Minecraft `26.1.2`. Architectury does not support `26.1` or `26.1.1`.
+- Do not drop a target, change a Minecraft version, or promote a non-LTS target without explicit approval.
+- Do not merge version branches into each other. Port code intentionally; registry, component, rendering, and networking APIs differ significantly.
+- See `TODO.md` for the roadmap. Do not implement items outside the current milestone or project scope.
+
+## Toolchain
+
+| Branch | Gradle | Gradle JVM | Java compile target |
+|---|---|---|---|
+| `main` / `1.20.1` | `9.8.2` | JDK 21 or 25 | 17 |
+| `1.21.1` | `9.2.1` | JDK 21 | 21 |
+| `26.1` / `26.1.2` | `9.8.2` | JDK 25 | 25 |
+
+- JDK 17, 21, and 25 are installed locally. JDK 8 and 11 must not run Gradle.
+- Always use the repository Gradle wrapper. Do not run the globally installed Gradle.
+- Do not commit machine-specific JDK paths. Configure extra toolchains in the user-level Gradle properties or IDE instead.
+- Check toolchain detection with `.\gradlew.bat -q javaToolchains`.
+- On Windows use `.\gradlew.bat`; do not use Unix `./gradlew` in shell instructions.
+
+## Commands
+
+This branch (`main` = Fabric 1.20.1):
+
+```powershell
+.\gradlew.bat build
+.\gradlew.bat runClient
+.\gradlew.bat runServer
+.\gradlew.bat --stop
+```
+
+Future multi-loader branches:
+
+```powershell
+.\gradlew.bat :fabric:build :neoforge:build
+.\gradlew.bat :fabric:runClient
+.\gradlew.bat :neoforge:runClient
+```
+
+## Repository layout
+
+Current `main` is a single Fabric project:
+
+- `src/main/java/io/github/lzm222/mc/greenenergy/` - mod code
+- `src/main/resources/` - `fabric.mod.json`, assets, data
+- `TODO.md` - roadmap and deferred work
+
+Future `1.21.1` and `26.1` branches use Architectury:
+
+- `common/` - shared blocks, items, block entities, recipes, UI
+- `fabric/` - Fabric entrypoint, RebornEnergy implementation
+- `neoforge/` - NeoForge entrypoint, Forge Energy implementation
+
+## Energy integration
+
+- Fabric uses RebornEnergy: https://github.com/TechReborn/Energy
+- RebornEnergy versions: `3.0.0` for 1.20.1, `4.1.0` for 1.21.1, `5.0.0` for 26.1+.
+- RebornEnergy is embedded with jar-in-jar. Exclude Fabric API from the nested dependency and do not require players to install it separately.
+- NeoForge uses Forge Energy (`IEnergyStorage` / capabilities) and must not depend on RebornEnergy.
+- Keep loader-specific energy code out of `common`. Do not import `team.reborn.energy.*` in NeoForge code.
+- RebornEnergy `insert` / `extract` operations require a transaction commit. `SimpleEnergyStorage` must call `setChanged()` from `onFinalCommit()` when persistence is needed.
+- Register the storage with `EnergyStorage.SIDED.registerForBlockEntity(...)` and persist the stored amount in NBT.
+
+## 1.20.1 build facts
+
+- Fabric Loom plugin: `net.fabricmc.fabric-loom-remap` `1.19.7`
+- Minecraft: `1.20.1`
+- Fabric Loader: `0.20.1`
+- Fabric API: `0.92.13+1.20.1`
+- Mappings: official Mojang mappings via `loom.officialMojangMappings()`
+- Do not use Yarn mappings. Official mappings keep ports to 1.21.1 and 26.1 cheaper.
+
+## Known pitfalls
+
+1. `26.1` is not the same target as `26.1.2`. Use `26.1.2` for Architectury.
+2. Minecraft 26.1+ is unobfuscated. Use no-remap Loom and do not add mappings or copy remap-specific configuration.
+3. Minecraft 1.20.1 and 1.21.1 still need remap Loom. Do not use the legacy `fabric-loom` plugin ID.
+4. Fabric API versions must match the Minecraft version exactly. Do not reuse a 1.20.1 dependency file on 1.21.1 or 26.1.
+5. RebornEnergy must be embedded only on Fabric. Exclude Fabric API from the nested jar to avoid duplicate mods.
+6. If RebornEnergy is already provided by another mod, a different nested version can conflict. Keep the embedded version pinned in `gradle.properties`.
+7. RebornEnergy operations that are not committed are rolled back. Do not mutate `SimpleEnergyStorage.amount` from the client.
+8. NeoForge energy is not RebornEnergy. Use `IEnergyStorage` and capabilities, and convert units explicitly.
+9. ModDevGradle 2.x is required for the modern NeoForge/Gradle 9 toolchain. Do not copy the old `1.0.11` setup.
+10. Gradle 9 requires Java 17 or newer to run. Use the per-branch Gradle JVM from the table.
+11. Do not use the globally installed Gradle 8.9 for these branches; the wrapper pins the tested version.
+12. Toolchains may not be auto-detected from non-standard install locations. Add paths in user-level Gradle configuration, never in the repository.
+13. Windows line endings can break wrapper scripts. Keep `.gitattributes` rules and do not rewrite `gradlew` with CRLF.
+14. 26.1 removed the need for mappings but not for loader metadata. Update `fabric.mod.json` / `neoforge.mods.toml` Java and Minecraft constraints.
+15. Version branches diverge. Cherry-pick or port deliberately; a blind merge will carry incompatible registry and API changes.
