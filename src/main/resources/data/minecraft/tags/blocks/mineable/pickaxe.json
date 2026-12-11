@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "greenenergy:solar_panel"
+    "greenenergy:solar_panel",
+    "greenenergy:solar_array_controller"
   ]
 }

@@ -1,4 +1,6 @@
 {
   "block.greenenergy.solar_panel": "Solar Panel",
-  "item.greenenergy.solar_panel": "Solar Panel"
+  "item.greenenergy.solar_panel": "Solar Panel",
+  "block.greenenergy.solar_array_controller": "Solar Array Controller",
+  "item.greenenergy.solar_array_controller": "Solar Array Controller"
 }

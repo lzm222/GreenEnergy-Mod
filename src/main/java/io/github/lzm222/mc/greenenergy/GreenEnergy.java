@@ -25,7 +25,10 @@ public final class GreenEnergy implements ModInitializer {
         ModBlockEntities.register();
 
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS)
-                .register(entries -> entries.accept(ModItems.SOLAR_PANEL));
+                .register(entries -> {
+                    entries.accept(ModItems.SOLAR_PANEL);
+                    entries.accept(ModItems.SOLAR_ARRAY_CONTROLLER);
+                });
 
         LOGGER.info("Green Energy initialized");
     }

@@ -4,6 +4,12 @@ Minecraft mod that adds green energy generation.
 
 Machine-specific setup is recorded in `AGENTS.local.md` (gitignored). Read it when present for installed JDKs, proxy settings, shell commands, and wrapper download workarounds.
 
+## Development phase
+
+- The project is in an indev rapid-iteration phase. Breaking changes to APIs, block/item IDs, NBT, recipes, and save data are allowed without deprecation or migration.
+- Use `mod_version` in `gradle.properties` as the source of truth: versions below `1.0.0` are indev, and `1.0.0` or later is stable.
+- This phase ends automatically at `1.0.0`. From then on, treat public APIs, NBT, and save data as compatibility-sensitive: deprecate before breaking and provide migration where practical.
+
 ## Scope
 
 - Supported generation types: solar, hydrogen, geothermal.
@@ -80,6 +86,14 @@ Future `1.21.1` and `26.1` branches use Architectury:
 - RebornEnergy `insert` / `extract` operations require a transaction commit. `SimpleEnergyStorage` must call `setChanged()` from `onFinalCommit()` when persistence is needed.
 - Register the storage with `EnergyStorage.SIDED.registerForBlockEntity(...)` and persist the stored amount in NBT.
 
+## Solar arrays
+
+- Only a `greenenergy:solar_array_controller` creates an array. Panels without a controller keep their standalone behavior.
+- Arrays scan only horizontal directions on the same Y level and stop at `64` panels. Extra panels remain standalone.
+- The controller owns the shared energy pool and is the only block that outputs array energy.
+- Managed panels store the controller position in NBT and skip standalone generation/output.
+- Breaking the controller discards the array's stored energy.
+
 ## 1.20.1 build facts
 
 - Fabric Loom plugin: `net.fabricmc.fabric-loom-remap` `1.16.3`
@@ -109,3 +123,4 @@ Future `1.21.1` and `26.1` branches use Architectury:
 16. Do not change the wrapper distribution URL without verifying that the new host is reachable from the build environment; this machine's mirror details are in `AGENTS.local.md`.
 17. Configuration cache is intentionally disabled in `gradle.properties`. The Fabric Loom / IntelliJ devlaunch injector uses an init script and `Task.project` at execution time. Do not re-enable it without testing the IntelliJ run configurations; if re-enabled, do not capture `project` inside `processResources` or `jar` execution closures.
 18. Exposing an `EnergyStorage` through `EnergyStorage.SIDED` does not push energy by itself. Generators must actively transfer with `EnergyStorage.SIDED.find(...)` and `EnergyStorageUtil.move(...)`; otherwise adjacent machines will never receive power.
+19. Solar array scanning is horizontal-only and must not include vertical neighbors. Use `ChunkSource.hasChunk(...)` for loaded-chunk checks; `LevelReader.hasChunkAt(...)` is deprecated on 1.20.1.

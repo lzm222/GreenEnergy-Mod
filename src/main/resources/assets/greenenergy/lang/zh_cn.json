@@ -1,4 +1,6 @@
 {
   "block.greenenergy.solar_panel": "太阳能面板",
-  "item.greenenergy.solar_panel": "太阳能面板"
+  "item.greenenergy.solar_panel": "太阳能面板",
+  "block.greenenergy.solar_array_controller": "太阳能阵列控制器",
+  "item.greenenergy.solar_array_controller": "太阳能阵列控制器"
 }

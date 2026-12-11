@@ -5,6 +5,7 @@ Current milestone: solar panel + block entity on Fabric 1.20.1.
 ## Completed
 
 - [x] Solar panel + block entity on Fabric 1.20.1
+- [x] Solar array controller with horizontal arrays up to 64 panels
 
 ## Planned content
 

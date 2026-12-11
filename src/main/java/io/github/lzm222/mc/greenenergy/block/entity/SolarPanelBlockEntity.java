@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
@@ -23,12 +24,19 @@ public final class SolarPanelBlockEntity extends BlockEntity {
         }
     };
 
+    @Nullable
+    private BlockPos controllerPos;
+
     public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SOLAR_PANEL, pos, state);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, SolarPanelBlockEntity blockEntity) {
         if (level.isClientSide()) {
+            return;
+        }
+
+        if (blockEntity.isManagedByController()) {
             return;
         }
 
@@ -43,6 +51,55 @@ public final class SolarPanelBlockEntity extends BlockEntity {
         }
 
         distributeEnergy(level, pos, blockEntity);
+    }
+
+    public boolean isManagedByController() {
+        if (controllerPos == null || level == null) {
+            return false;
+        }
+
+        BlockEntity controller = level.getBlockEntity(controllerPos);
+        if (controller instanceof SolarArrayControllerBlockEntity arrayController
+                && arrayController.isManaging(worldPosition)) {
+            return true;
+        }
+
+        controllerPos = null;
+        setChanged();
+        return false;
+    }
+
+    public boolean trySetController(BlockPos pos) {
+        if (controllerPos != null && !controllerPos.equals(pos) && level != null) {
+            BlockEntity current = level.getBlockEntity(controllerPos);
+            if (current instanceof SolarArrayControllerBlockEntity arrayController
+                    && arrayController.isManaging(worldPosition)) {
+                return false;
+            }
+        }
+
+        if (!pos.equals(controllerPos)) {
+            controllerPos = pos.immutable();
+            setChanged();
+        }
+
+        return true;
+    }
+
+    public void clearController(BlockPos pos) {
+        if (pos.equals(controllerPos)) {
+            controllerPos = null;
+            setChanged();
+        }
+    }
+
+    public long drainStoredEnergy() {
+        long stored = energyStorage.amount;
+        if (stored > 0) {
+            energyStorage.amount = 0;
+            setChanged();
+        }
+        return stored;
     }
 
     private static void distributeEnergy(Level level, BlockPos pos, SolarPanelBlockEntity blockEntity) {
@@ -75,11 +132,15 @@ public final class SolarPanelBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.putLong("energy", energyStorage.amount);
+        if (controllerPos != null) {
+            tag.putLong("controller", controllerPos.asLong());
+        }
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
         energyStorage.amount = tag.getLong("energy");
+        controllerPos = tag.contains("controller") ? BlockPos.of(tag.getLong("controller")) : null;
     }
 }
