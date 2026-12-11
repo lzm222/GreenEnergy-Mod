@@ -28,6 +28,7 @@ public final class SolarArrayControllerBlockEntity extends BlockEntity {
 
     private final Set<BlockPos> panels = new HashSet<>();
     private final ArrayEnergyStorage energyStorage = new ArrayEnergyStorage();
+    private double effectivePanels;
     private int scanCooldown;
 
     public SolarArrayControllerBlockEntity(BlockPos pos, BlockState state) {
@@ -56,8 +57,8 @@ public final class SolarArrayControllerBlockEntity extends BlockEntity {
             scanCooldown = SCAN_INTERVAL;
         }
 
-        if (!panels.isEmpty() && energyStorage.amount < energyStorage.getCapacity()) {
-            long generated = panels.size() * GENERATION_PER_PANEL;
+        long generated = SolarPanelBlockEntity.generationPerTick(level, effectivePanels, GENERATION_PER_PANEL);
+        if (generated > 0 && energyStorage.amount < energyStorage.getCapacity()) {
             energyStorage.amount = Math.min(
                     energyStorage.getCapacity(),
                     energyStorage.amount + generated
@@ -105,9 +106,11 @@ public final class SolarArrayControllerBlockEntity extends BlockEntity {
         }
 
         long carriedEnergy = 0;
+        double foundEffectivePanels = 0.0;
         for (BlockPos panelPos : found) {
             if (level.getBlockEntity(panelPos) instanceof SolarPanelBlockEntity panel) {
                 carriedEnergy += panel.drainStoredEnergy();
+                foundEffectivePanels += SolarPanelBlockEntity.skyExposure(level, panelPos);
             }
         }
 
@@ -119,6 +122,7 @@ public final class SolarArrayControllerBlockEntity extends BlockEntity {
 
         panels.clear();
         panels.addAll(found);
+        effectivePanels = foundEffectivePanels;
 
         long newAmount = Math.min(energyStorage.getCapacity(), energyStorage.amount + carriedEnergy);
         if (newAmount != energyStorage.amount) {
@@ -171,6 +175,7 @@ public final class SolarArrayControllerBlockEntity extends BlockEntity {
         }
 
         panels.clear();
+        effectivePanels = 0.0;
         super.setRemoved();
     }
 
@@ -184,6 +189,7 @@ public final class SolarArrayControllerBlockEntity extends BlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         energyStorage.amount = tag.getLong("energy");
+        effectivePanels = 0.0;
         scanCooldown = 0;
     }
 

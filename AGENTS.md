@@ -93,6 +93,8 @@ Future `1.21.1` and `26.1` branches use Architectury:
 - The controller owns the shared energy pool and is the only block that outputs array energy.
 - Managed panels store the controller position in NBT and skip standalone generation/output.
 - Breaking the controller discards the array's stored energy.
+- Generation uses sky-light exposure and an explicit time/weather multiplier: night `0%`, thunder `0%`, rain `50%`, clear daytime `100%`.
+- Blocked panels still count toward capacity and maximum output, but their sky-light exposure is `0` and they do not generate.
 
 ## 1.20.1 build facts
 
@@ -124,3 +126,5 @@ Future `1.21.1` and `26.1` branches use Architectury:
 17. Configuration cache is intentionally disabled in `gradle.properties`. The Fabric Loom / IntelliJ devlaunch injector uses an init script and `Task.project` at execution time. Do not re-enable it without testing the IntelliJ run configurations; if re-enabled, do not capture `project` inside `processResources` or `jar` execution closures.
 18. Exposing an `EnergyStorage` through `EnergyStorage.SIDED` does not push energy by itself. Generators must actively transfer with `EnergyStorage.SIDED.find(...)` and `EnergyStorageUtil.move(...)`; otherwise adjacent machines will never receive power.
 19. Solar array scanning is horizontal-only and must not include vertical neighbors. Use `ChunkSource.hasChunk(...)` for loaded-chunk checks; `LevelReader.hasChunkAt(...)` is deprecated on 1.20.1.
+20. Do not use `Level.isDay()` for solar generation. It depends on weather-affected `skyDarken`; use `getDayTime() % 24000 < 12000` for daytime and check `isRaining()` / `isThundering()` explicitly.
+21. Use `LightLayer.SKY` for solar exposure. `getRawBrightness` includes block light, so torches could otherwise make panels generate at night.
