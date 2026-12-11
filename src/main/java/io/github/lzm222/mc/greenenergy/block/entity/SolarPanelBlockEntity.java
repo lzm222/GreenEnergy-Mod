@@ -2,10 +2,13 @@ package io.github.lzm222.mc.greenenergy.block.entity;
 
 import io.github.lzm222.mc.greenenergy.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import team.reborn.energy.api.EnergyStorage;
+import team.reborn.energy.api.EnergyStorageUtil;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
 
 public final class SolarPanelBlockEntity extends BlockEntity {
@@ -37,6 +40,34 @@ public final class SolarPanelBlockEntity extends BlockEntity {
                     blockEntity.energyStorage.amount + GENERATION_PER_TICK
             );
             blockEntity.setChanged();
+        }
+
+        distributeEnergy(level, pos, blockEntity);
+    }
+
+    private static void distributeEnergy(Level level, BlockPos pos, SolarPanelBlockEntity blockEntity) {
+        long remaining = MAX_EXTRACT;
+
+        for (Direction direction : Direction.values()) {
+            if (remaining <= 0 || blockEntity.energyStorage.amount <= 0) {
+                return;
+            }
+
+            EnergyStorage target = EnergyStorage.SIDED.find(
+                    level,
+                    pos.relative(direction),
+                    direction.getOpposite()
+            );
+
+            if (target == null) {
+                continue;
+            }
+
+            long moved = EnergyStorageUtil.move(blockEntity.energyStorage, target, remaining, null);
+            if (moved > 0) {
+                remaining -= moved;
+                blockEntity.setChanged();
+            }
         }
     }
 

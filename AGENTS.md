@@ -108,3 +108,4 @@ Future `1.21.1` and `26.1` branches use Architectury:
 15. Version branches diverge. Cherry-pick or port deliberately; a blind merge will carry incompatible registry and API changes.
 16. Do not change the wrapper distribution URL without verifying that the new host is reachable from the build environment; this machine's mirror details are in `AGENTS.local.md`.
 17. Configuration cache is intentionally disabled in `gradle.properties`. The Fabric Loom / IntelliJ devlaunch injector uses an init script and `Task.project` at execution time. Do not re-enable it without testing the IntelliJ run configurations; if re-enabled, do not capture `project` inside `processResources` or `jar` execution closures.
+18. Exposing an `EnergyStorage` through `EnergyStorage.SIDED` does not push energy by itself. Generators must actively transfer with `EnergyStorage.SIDED.find(...)` and `EnergyStorageUtil.move(...)`; otherwise adjacent machines will never receive power.
