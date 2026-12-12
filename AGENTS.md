@@ -14,7 +14,7 @@ Machine-specific setup is recorded in `AGENTS.local.md` (gitignored). Read it wh
 
 - Supported generation types: solar, hydrogen, geothermal.
 - Wind, hydro, and nuclear are explicitly out of scope for now. Do not add related blocks, items, recipes, or APIs unless the user explicitly asks for them.
-- The solar panel and its block entity are implemented for Fabric 1.20.1. All further content belongs in `TODO.md`.
+- Solar power (panel, array controller, recipes, game tests) is complete for Fabric 1.20.1. Further solar work and the next generation types are tracked in `TODO.md`.
 
 ## Branch and target matrix
 

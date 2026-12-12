@@ -1,11 +1,13 @@
 # GreenEnergy Roadmap
 
-Current milestone: solar panel + block entity on Fabric 1.20.1.
+Current milestone: solar power (panel, array controller, recipes, game tests) complete on Fabric 1.20.1. Next: hydrogen chain.
 
 ## Completed
 
 - [x] Solar panel + block entity on Fabric 1.20.1
 - [x] Solar array controller with horizontal arrays up to 64 panels
+- [x] Solar panel and array controller recipes with recipe advancements
+- [x] Game tests for solar generation (energy push, array shape, day/weather multipliers, sky light)
 
 ## Planned content
 
@@ -27,7 +29,6 @@ Current milestone: solar panel + block entity on Fabric 1.20.1.
 - [ ] 1.21.1 Architectury branch for Fabric + NeoForge
 - [ ] 26.1.2 Architectury branch for Fabric + NeoForge
 - [ ] Automated builds for each branch and loader
-- [x] Game tests for solar generation (energy push, array shape, day/weather multipliers, sky light)
 - [ ] Integration test for server shutdown and chunk unloading
 
 ## Not planned

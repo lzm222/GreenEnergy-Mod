@@ -1,11 +1,13 @@
 # GreenEnergy 路线图
 
-当前里程碑：Fabric 1.20.1 上的太阳能面板 + BlockEntity。
+当前里程碑：Fabric 1.20.1 的太阳能（面板、阵列控制器、配方、GameTest）已完成。下一步：制氢链。
 
 ## 已完成
 
 - [x] Fabric 1.20.1 上的太阳能面板 + BlockEntity
 - [x] 太阳能阵列控制器，支持最多 64 块水平面板
+- [x] 太阳能面板与阵列控制器配方，含配方进度解锁
+- [x] 太阳能发电的 GameTest（能量推送、阵列形状、昼夜天气倍率、天空光判定）
 
 ## 计划内容
 
@@ -27,7 +29,6 @@
 - [ ] 1.21.1 Architectury 分支（Fabric + NeoForge）
 - [ ] 26.1.2 Architectury 分支（Fabric + NeoForge）
 - [ ] 各分支、各 loader 的自动构建
-- [x] 太阳能发电的 GameTest（能量推送、阵列形状、昼夜天气倍率、天空光判定）
 - [ ] 关服与区块卸载的集成测试
 
 ## 暂不计划
