@@ -165,15 +165,9 @@ public final class SolarArrayControllerBlockEntity extends BlockEntity {
 
     @Override
     public void setRemoved() {
-        if (level != null && !level.isClientSide()
-                && !level.getBlockState(worldPosition).is(ModBlocks.SOLAR_ARRAY_CONTROLLER)) {
-            for (BlockPos panelPos : panels) {
-                if (level.getBlockEntity(panelPos) instanceof SolarPanelBlockEntity panel) {
-                    panel.clearController(worldPosition);
-                }
-            }
-        }
-
+        // Never touch the level here: this runs while the chunk is being unloaded,
+        // and any level access can synchronously load the chunk again, deadlocking
+        // the server thread. Panels drop stale controller links from their own tick.
         panels.clear();
         effectivePanels = 0.0;
         super.setRemoved();

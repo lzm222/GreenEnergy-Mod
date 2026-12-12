@@ -128,3 +128,4 @@ Future `1.21.1` and `26.1` branches use Architectury:
 19. Solar array scanning is horizontal-only and must not include vertical neighbors. Use `ChunkSource.hasChunk(...)` for loaded-chunk checks; `LevelReader.hasChunkAt(...)` is deprecated on 1.20.1.
 20. Do not use `Level.isDay()` for solar generation. It depends on weather-affected `skyDarken`; use `getDayTime() % 24000 < 12000` for daytime and check `isRaining()` / `isThundering()` explicitly.
 21. Use `LightLayer.SKY` for solar exposure. `getRawBrightness` includes block light, so torches could otherwise make panels generate at night.
+22. Never touch the `Level` from `BlockEntity.setRemoved()`. It runs while the chunk is unloading, and `Level.getBlockState(...)` can synchronously load that chunk again, deadlocking the server thread during shutdown (`ChunkMap.processUnloads` -> `ServerChunkCache.getChunk`). Detach neighbours from `Block#onRemove` instead, or let them self-heal on their own tick.
