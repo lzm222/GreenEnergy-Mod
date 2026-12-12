@@ -27,7 +27,8 @@
 - [ ] 1.21.1 Architectury 分支（Fabric + NeoForge）
 - [ ] 26.1.2 Architectury 分支（Fabric + NeoForge）
 - [ ] 各分支、各 loader 的自动构建
-- [ ] 能量生成的 GameTest 或集成测试
+- [x] 太阳能发电的 GameTest（能量推送、阵列形状、昼夜天气倍率、天空光判定）
+- [ ] 关服与区块卸载的集成测试
 
 ## 暂不计划
 

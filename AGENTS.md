@@ -49,6 +49,7 @@ This branch (`main` = Fabric 1.20.1):
 
 ```powershell
 .\gradlew.bat build
+.\gradlew.bat runGameTest
 .\gradlew.bat runClient
 .\gradlew.bat runServer
 .\gradlew.bat --stop
@@ -84,6 +85,7 @@ Future `1.21.1` and `26.1` branches use Architectury:
 - NeoForge uses Forge Energy (`IEnergyStorage` / capabilities) and must not depend on RebornEnergy.
 - Keep loader-specific energy code out of `common`. Do not import `team.reborn.energy.*` in NeoForge code.
 - RebornEnergy `insert` / `extract` operations require a transaction commit. `SimpleEnergyStorage` must call `setChanged()` from `onFinalCommit()` when persistence is needed.
+- Uncommitted RebornEnergy operations are rolled back. Do not mutate `SimpleEnergyStorage.amount` from the client.
 - Register the storage with `EnergyStorage.SIDED.registerForBlockEntity(...)` and persist the stored amount in NBT.
 
 ## Solar arrays
@@ -105,27 +107,48 @@ Future `1.21.1` and `26.1` branches use Architectury:
 - Mappings: official Mojang mappings via `loom.officialMojangMappings()`
 - Do not use Yarn mappings. Official mappings keep ports to 1.21.1 and 26.1 cheaper.
 
+## Tests
+
+- `.\gradlew.bat runGameTest` runs the Fabric GameTests from `src/gametest` against a headless dedicated server. It exits non-zero on failure and writes a JUnit XML report to `build/gametest/greenenergy.xml`.
+- The game test mod (`greenenergy-gametest`) is a separate source set, uses its own `run-gametest/` directory, and is never packaged into the release jar.
+- Rules enforced by game tests. Change the tests together with the behaviour, never one without the other:
+  - Active energy push: generators must move energy with `EnergyStorage.SIDED.find(...)` and `EnergyStorageUtil.move(...)`; exposing a storage through `EnergyStorage.SIDED` alone never pushes energy.
+  - Solar array shape: only horizontal panels on the controller's Y level join the array; vertical neighbours stay standalone; panels drop stale controller links when the controller is removed.
+  - Generation multipliers: clear daytime `100%`, rain `50%`, thunder `0%`, night `0%`.
+  - Exposure layer: sky light only. Block light from torches must not generate energy, including for a covered panel.
+- Not covered by tests: server shutdown and chunk unloading, branch and toolchain rules, and the future NeoForge target.
+
 ## Known pitfalls
 
-1. `26.1` is not the same target as `26.1.2`. Use `26.1.2` for Architectury.
-2. Minecraft 26.1+ is unobfuscated. Use no-remap Loom and do not add mappings or copy remap-specific configuration.
-3. Minecraft 1.20.1 and 1.21.1 still need remap Loom. Do not use the legacy `fabric-loom` plugin ID.
-4. Fabric API versions must match the Minecraft version exactly. Do not reuse a 1.20.1 dependency file on 1.21.1 or 26.1.
-5. RebornEnergy must be embedded only on Fabric. Exclude Fabric API from the nested jar to avoid duplicate mods.
-6. If RebornEnergy is already provided by another mod, a different nested version can conflict. Keep the embedded version pinned in `gradle.properties`.
-7. RebornEnergy operations that are not committed are rolled back. Do not mutate `SimpleEnergyStorage.amount` from the client.
-8. NeoForge energy is not RebornEnergy. Use `IEnergyStorage` and capabilities, and convert units explicitly.
-9. ModDevGradle 2.x is required for the modern NeoForge/Gradle 9 toolchain. Do not copy the old `1.0.11` setup.
-10. Gradle 9 requires Java 17 or newer to run. Use the per-branch Gradle JVM from the table.
-11. Do not use the globally installed Gradle 8.9 for these branches; the wrapper pins the tested version.
-12. Toolchains may not be auto-detected from non-standard install locations. Add paths in user-level Gradle configuration, never in the repository.
-13. Windows line endings can break wrapper scripts. Keep `.gitattributes` rules and do not rewrite `gradlew` with CRLF.
-14. 26.1 removed the need for mappings but not for loader metadata. Update `fabric.mod.json` / `neoforge.mods.toml` Java and Minecraft constraints.
-15. Version branches diverge. Cherry-pick or port deliberately; a blind merge will carry incompatible registry and API changes.
-16. Do not change the wrapper distribution URL without verifying that the new host is reachable from the build environment; this machine's mirror details are in `AGENTS.local.md`.
-17. Configuration cache is intentionally disabled in `gradle.properties`. The Fabric Loom / IntelliJ devlaunch injector uses an init script and `Task.project` at execution time. Do not re-enable it without testing the IntelliJ run configurations; if re-enabled, do not capture `project` inside `processResources` or `jar` execution closures.
-18. Exposing an `EnergyStorage` through `EnergyStorage.SIDED` does not push energy by itself. Generators must actively transfer with `EnergyStorage.SIDED.find(...)` and `EnergyStorageUtil.move(...)`; otherwise adjacent machines will never receive power.
-19. Solar array scanning is horizontal-only and must not include vertical neighbors. Use `ChunkSource.hasChunk(...)` for loaded-chunk checks; `LevelReader.hasChunkAt(...)` is deprecated on 1.20.1.
-20. Do not use `Level.isDay()` for solar generation. It depends on weather-affected `skyDarken`; use `getDayTime() % 24000 < 12000` for daytime and check `isRaining()` / `isThundering()` explicitly.
-21. Use `LightLayer.SKY` for solar exposure. `getRawBrightness` includes block light, so torches could otherwise make panels generate at night.
-22. Never touch the `Level` from `BlockEntity.setRemoved()`. It runs while the chunk is unloading, and `Level.getBlockState(...)` can synchronously load that chunk again, deadlocking the server thread during shutdown (`ChunkMap.processUnloads` -> `ServerChunkCache.getChunk`). Detach neighbours from `Block#onRemove` instead, or let them self-heal on their own tick.
+### Branch and version targets
+
+- `26.1` is not the same target as `26.1.2`. Use `26.1.2` for Architectury.
+- Minecraft 26.1+ is unobfuscated. Use no-remap Loom and do not add mappings or copy remap-specific configuration.
+- Minecraft 1.20.1 and 1.21.1 still need remap Loom. Do not use the legacy `fabric-loom` plugin ID.
+- Version branches diverge. Cherry-pick or port deliberately; a blind merge will carry incompatible registry and API changes.
+- Minecraft 26.1 removed the need for mappings but not for loader metadata. Update `fabric.mod.json` / `neoforge.mods.toml` Java and Minecraft constraints.
+
+### Dependencies and packaging
+
+- Fabric API versions must match the Minecraft version exactly. Do not reuse a 1.20.1 dependency file on 1.21.1 or 26.1.
+- RebornEnergy must be embedded only on Fabric. Exclude Fabric API from the nested jar to avoid duplicate mods.
+- If RebornEnergy is already provided by another mod, a different nested version can conflict. Keep the embedded version pinned in `gradle.properties`.
+
+### Toolchain and environment
+
+- Gradle 9 requires Java 17 or newer to run. Use the per-branch Gradle JVM from the table.
+- Do not use the globally installed Gradle 8.9 for these branches; the wrapper pins the tested version.
+- Toolchains may not be auto-detected from non-standard install locations. Add paths in user-level Gradle configuration, never in the repository.
+- Windows line endings can break wrapper scripts. Keep `.gitattributes` rules and do not rewrite `gradlew` with CRLF.
+- Do not change the wrapper distribution URL without verifying that the new host is reachable from the build environment; this machine's mirror details are in `AGENTS.local.md`.
+- Configuration cache is intentionally disabled in `gradle.properties`. The Fabric Loom / IntelliJ devlaunch injector uses an init script and `Task.project` at execution time. Do not re-enable it without testing the IntelliJ run configurations; if re-enabled, do not capture `project` inside `processResources` or `jar` execution closures.
+
+### Saving and threading
+
+- Never touch the `Level` from `BlockEntity.setRemoved()`. It runs while the chunk is unloading, and `Level.getBlockState(...)` can synchronously load that chunk again, deadlocking the server thread during shutdown (`ChunkMap.processUnloads` -> `ServerChunkCache.getChunk`). Detach neighbours from `Block#onRemove` instead, or let them self-heal on their own tick.
+- Solar array scanning must use `ChunkSource.hasChunk(...)` for loaded-chunk checks; `LevelReader.hasChunkAt(...)` is deprecated on 1.20.1.
+
+### Future NeoForge target
+
+- NeoForge energy is not RebornEnergy. Use `IEnergyStorage` and capabilities, and convert units explicitly.
+- ModDevGradle 2.x is required for the modern NeoForge/Gradle 9 toolchain. Do not copy the old `1.0.11` setup.

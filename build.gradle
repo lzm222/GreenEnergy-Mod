@@ -29,6 +29,35 @@ dependencies {
     }
 }
 
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+loom {
+    mods {
+        greenenergy {
+            sourceSet sourceSets.main
+        }
+        'greenenergy-gametest' {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            server()
+            configName = 'Game Test'
+            runDir = 'run-gametest'
+            source sourceSets.gametest
+            property 'fabric-api.gametest', 'true'
+            property 'fabric-api.gametest.report-file',
+                    "${layout.buildDirectory.get().asFile}/gametest/greenenergy.xml"
+        }
+    }
+}
+
 def modVersion = project.version.toString()
 
 processResources {

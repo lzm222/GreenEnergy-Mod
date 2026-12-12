@@ -13,6 +13,7 @@ remappedSrc/
 
 # Minecraft run directories
 run/
+run-gametest/
 
 # Logs
 *.log

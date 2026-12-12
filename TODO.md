@@ -27,7 +27,8 @@ Current milestone: solar panel + block entity on Fabric 1.20.1.
 - [ ] 1.21.1 Architectury branch for Fabric + NeoForge
 - [ ] 26.1.2 Architectury branch for Fabric + NeoForge
 - [ ] Automated builds for each branch and loader
-- [ ] Game tests or integration tests for energy generation
+- [x] Game tests for solar generation (energy push, array shape, day/weather multipliers, sky light)
+- [ ] Integration test for server shutdown and chunk unloading
 
 ## Not planned
 
