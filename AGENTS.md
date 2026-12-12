@@ -91,12 +91,11 @@ Future `1.21.1` and `26.1` branches use Architectury:
 ## Solar arrays
 
 - Only a `greenenergy:solar_array_controller` creates an array. Panels without a controller keep their standalone behavior.
-- Arrays scan only horizontal directions on the same Y level and stop at `64` panels. Extra panels remain standalone.
+- Arrays stop at `64` panels. Extra panels remain standalone.
 - The controller owns the shared energy pool and is the only block that outputs array energy.
 - Managed panels store the controller position in NBT and skip standalone generation/output.
 - Breaking the controller discards the array's stored energy.
-- Generation uses sky-light exposure and an explicit time/weather multiplier: night `0%`, thunder `0%`, rain `50%`, clear daytime `100%`.
-- Blocked panels still count toward capacity and maximum output, but their sky-light exposure is `0` and they do not generate.
+- Blocked panels still count toward capacity and maximum output, but they do not generate.
 
 ## 1.20.1 build facts
 
@@ -110,12 +109,7 @@ Future `1.21.1` and `26.1` branches use Architectury:
 ## Tests
 
 - `.\gradlew.bat runGameTest` runs the Fabric GameTests from `src/gametest` against a headless dedicated server. It exits non-zero on failure and writes a JUnit XML report to `build/gametest/greenenergy.xml`.
-- The game test mod (`greenenergy-gametest`) is a separate source set, uses its own `run-gametest/` directory, and is never packaged into the release jar.
-- Rules enforced by game tests. Change the tests together with the behaviour, never one without the other:
-  - Active energy push: generators must move energy with `EnergyStorage.SIDED.find(...)` and `EnergyStorageUtil.move(...)`; exposing a storage through `EnergyStorage.SIDED` alone never pushes energy.
-  - Solar array shape: only horizontal panels on the controller's Y level join the array; vertical neighbours stay standalone; panels drop stale controller links when the controller is removed.
-  - Generation multipliers: clear daytime `100%`, rain `50%`, thunder `0%`, night `0%`.
-  - Exposure layer: sky light only. Block light from torches must not generate energy, including for a covered panel.
+- The game test mod (`greenenergy-gametest`) is a separate source set, uses its own `run-gametest/` directory, and is never packaged into the release jar. For the behaviour it covers, the tests are the source of truth.
 - Not covered by tests: server shutdown and chunk unloading, branch and toolchain rules, and the future NeoForge target.
 
 ## Known pitfalls
