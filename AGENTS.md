@@ -88,6 +88,14 @@ Future `1.21.1` and `26.1` branches use Architectury:
 - Uncommitted RebornEnergy operations are rolled back. Do not mutate `SimpleEnergyStorage.amount` from the client.
 - Register the storage with `EnergyStorage.SIDED.registerForBlockEntity(...)` and persist the stored amount in NBT.
 
+## Energy readout
+
+- Energy readout uses Jade's built-in universal providers instead of mod-specific code. Jade shows `EnergyStorage.SIDED` amounts (unit `E`) when the `team_reborn_energy` mod id is loaded, which our jar-in-jar provides.
+- Jade is optional: it is a dev-only `modLocalRuntime` dependency and `recommends` entry. Never bundle it with `include` or move it into `depends`, and do not add a custom Jade plugin or in-mod readout item unless Jade's built-in view is insufficient.
+- Jade queries `EnergyStorage.SIDED` and `FluidStorage.SIDED` with `direction == null`. Every storage provider must return the full view for a null side, or Jade shows nothing for that block.
+- Jade's own tooltips are client-side and not covered by game tests; verify changes with `runClient`.
+- Blocks with an energy buffer also expose a vanilla comparator signal (0-15) so redstone can read the fill level without Jade.
+
 ## Solar arrays
 
 - Only a `greenenergy:solar_array_controller` creates an array. Panels without a controller keep their standalone behavior.
@@ -110,6 +118,7 @@ Future `1.21.1` and `26.1` branches use Architectury:
 
 - `.\gradlew.bat runGameTest` runs the Fabric GameTests from `src/gametest` against a headless dedicated server. It exits non-zero on failure and writes a JUnit XML report to `build/gametest/greenenergy.xml`.
 - The game test mod (`greenenergy-gametest`) is a separate source set, uses its own `run-gametest/` directory, and is never packaged into the release jar. For the behaviour it covers, the tests are the source of truth.
+- Every game test class must also be listed in the `fabric-gametest` entrypoints of `src/gametest/resources/fabric.mod.json`; an unlisted class compiles but never runs.
 - Not covered by tests: server shutdown and chunk unloading, branch and toolchain rules, and the future NeoForge target.
 
 ## Known pitfalls
@@ -136,6 +145,7 @@ Future `1.21.1` and `26.1` branches use Architectury:
 - Windows line endings can break wrapper scripts. Keep `.gitattributes` rules and do not rewrite `gradlew` with CRLF.
 - Do not change the wrapper distribution URL without verifying that the new host is reachable from the build environment; this machine's mirror details are in `AGENTS.local.md`.
 - Configuration cache is intentionally disabled in `gradle.properties`. The Fabric Loom / IntelliJ devlaunch injector uses an init script and `Task.project` at execution time. Do not re-enable it without testing the IntelliJ run configurations; if re-enabled, do not capture `project` inside `processResources` or `jar` execution closures.
+- `modLocalRuntime` dependencies (Jade) resolve from the Modrinth maven repository (`https://api.modrinth.com/maven`, group `maven.modrinth`) and are pinned in `gradle.properties`. They stay out of the release jar.
 
 ### Saving and threading
 

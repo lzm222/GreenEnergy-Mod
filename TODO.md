@@ -22,7 +22,8 @@ Current milestone: solar power (panel, array controller, recipes, game tests) co
 - [ ] Custom creative tab
 - [ ] Config options
 - [ ] Energy display / GUI
-- [ ] Optional Jade or TOP integration
+- [x] Jade tooltip for stored energy and fluid (Jade built-in providers)
+- [ ] Optional TOP integration
 
 ## Ports and infrastructure
 

@@ -11,7 +11,8 @@
       "io.github.lzm222.mc.greenenergy.gametest.SolarEnergyTransferGameTest",
       "io.github.lzm222.mc.greenenergy.gametest.SolarArrayShapeGameTest",
       "io.github.lzm222.mc.greenenergy.gametest.SolarWeatherGameTest",
-      "io.github.lzm222.mc.greenenergy.gametest.SolarSkyLightGameTest"
+      "io.github.lzm222.mc.greenenergy.gametest.SolarSkyLightGameTest",
+      "io.github.lzm222.mc.greenenergy.gametest.EnergyComparatorGameTest"
     ]
   },
   "depends": {

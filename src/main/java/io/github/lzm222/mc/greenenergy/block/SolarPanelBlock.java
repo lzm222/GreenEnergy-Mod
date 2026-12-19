@@ -1,5 +1,6 @@
 package io.github.lzm222.mc.greenenergy.block;
 
+import io.github.lzm222.mc.greenenergy.EnergySignal;
 import io.github.lzm222.mc.greenenergy.block.entity.SolarPanelBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -19,6 +20,20 @@ public final class SolarPanelBlock extends BaseEntityBlock {
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof SolarPanelBlockEntity panel) {
+            return EnergySignal.comparatorSignal(panel.energyStorage.amount, SolarPanelBlockEntity.CAPACITY);
+        }
+
+        return 0;
     }
 
     @Nullable
