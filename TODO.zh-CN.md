@@ -1,6 +1,6 @@
 # GreenEnergy 路线图
 
-当前里程碑：Fabric 1.20.1 的太阳能与制氢链（氢流体、储氢罐、电解槽、氢发电机）已完成。下一步：地热。
+当前里程碑：Fabric 1.20.1 的太阳能与制氢链（氢流体、储氢罐、电解槽、氢发电机）已完成，并已移植到 1.21.1 的 Fabric + NeoForge 分支。下一步：地热。
 
 ## 已完成
 
@@ -27,7 +27,8 @@
 
 ## 移植与基础设施
 
-- [ ] 1.21.1 Architectury 分支（Fabric + NeoForge）
+- [x] 1.21.1 Fabric + NeoForge 分支（共享 `common/` 源码，Fabric Loom + ModDevGradle，已移植 Fabric GameTest；未使用 Architectury API）
+- [ ] 1.21.1 分支的 NeoForge GameTest
 - [ ] 26.1.2 Architectury 分支（Fabric + NeoForge）
 - [ ] 各分支、各 loader 的自动构建
 - [ ] 关服与区块卸载的集成测试

@@ -3,8 +3,16 @@ pluginManagement {
         maven {
             url = 'https://maven.fabricmc.net/'
         }
+        maven {
+            url = 'https://neoforged.forgecdn.net/releases'
+        }
+        maven {
+            url = 'https://maven.neoforged.net/releases'
+        }
+        mavenCentral()
         gradlePluginPortal()
     }
 }
 
 rootProject.name = 'greenenergy'
+include('fabric', 'neoforge')

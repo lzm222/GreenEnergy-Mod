@@ -1,6 +1,6 @@
 # GreenEnergy Roadmap
 
-Current milestone: solar power and the hydrogen chain (fluid, tank, electrolyzer, generator) complete on Fabric 1.20.1. Next: geothermal.
+Current milestone: solar power and the hydrogen chain (fluid, tank, electrolyzer, generator) complete on Fabric 1.20.1 and ported to the 1.21.1 Fabric + NeoForge branch. Next: geothermal.
 
 ## Completed
 
@@ -27,7 +27,8 @@ Current milestone: solar power and the hydrogen chain (fluid, tank, electrolyzer
 
 ## Ports and infrastructure
 
-- [ ] 1.21.1 Architectury branch for Fabric + NeoForge
+- [x] 1.21.1 Fabric + NeoForge branch (shared `common/` sources, Fabric Loom + ModDevGradle, Fabric GameTests ported; no Architectury API)
+- [ ] NeoForge GameTests on the 1.21.1 branch
 - [ ] 26.1.2 Architectury branch for Fabric + NeoForge
 - [ ] Automated builds for each branch and loader
 - [ ] Integration test for server shutdown and chunk unloading

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "greenenergy",
+  "version": "${version}",
+  "name": "Green Energy",
+  "description": "Green energy generation for Minecraft.",
+  "authors": [
+    "lzm222"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.lzm222.mc.greenenergy.fabric.GreenEnergyFabric"
+    ],
+    "client": [
+      "io.github.lzm222.mc.greenenergy.fabric.GreenEnergyFabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "jade": "*"
+  }
+}
