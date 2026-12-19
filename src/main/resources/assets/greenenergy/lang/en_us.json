@@ -2,5 +2,14 @@
   "block.greenenergy.solar_panel": "Solar Panel",
   "item.greenenergy.solar_panel": "Solar Panel",
   "block.greenenergy.solar_array_controller": "Solar Array Controller",
-  "item.greenenergy.solar_array_controller": "Solar Array Controller"
+  "item.greenenergy.solar_array_controller": "Solar Array Controller",
+  "block.greenenergy.hydrogen_tank": "Hydrogen Tank",
+  "item.greenenergy.hydrogen_tank": "Hydrogen Tank",
+  "block.greenenergy.electrolyzer": "Electrolyzer",
+  "item.greenenergy.electrolyzer": "Electrolyzer",
+  "block.greenenergy.hydrogen_generator": "Hydrogen Generator",
+  "item.greenenergy.hydrogen_generator": "Hydrogen Generator",
+  "item.greenenergy.hydrogen_bucket": "Hydrogen Bucket",
+  "block.greenenergy.hydrogen": "Hydrogen",
+  "fluid.greenenergy.hydrogen": "Hydrogen"
 }

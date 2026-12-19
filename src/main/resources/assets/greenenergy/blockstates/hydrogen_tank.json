@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "greenenergy:block/hydrogen_tank"
+    }
+  }
+}

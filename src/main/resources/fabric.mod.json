@@ -13,6 +13,9 @@
   "entrypoints": {
     "main": [
       "io.github.lzm222.mc.greenenergy.GreenEnergy"
+    ],
+    "client": [
+      "io.github.lzm222.mc.greenenergy.GreenEnergyClient"
     ]
   },
   "depends": {

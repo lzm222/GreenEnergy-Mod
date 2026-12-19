@@ -2,5 +2,14 @@
   "block.greenenergy.solar_panel": "太阳能面板",
   "item.greenenergy.solar_panel": "太阳能面板",
   "block.greenenergy.solar_array_controller": "太阳能阵列控制器",
-  "item.greenenergy.solar_array_controller": "太阳能阵列控制器"
+  "item.greenenergy.solar_array_controller": "太阳能阵列控制器",
+  "block.greenenergy.hydrogen_tank": "储氢罐",
+  "item.greenenergy.hydrogen_tank": "储氢罐",
+  "block.greenenergy.electrolyzer": "电解槽",
+  "item.greenenergy.electrolyzer": "电解槽",
+  "block.greenenergy.hydrogen_generator": "氢发电机",
+  "item.greenenergy.hydrogen_generator": "氢发电机",
+  "item.greenenergy.hydrogen_bucket": "氢气桶",
+  "block.greenenergy.hydrogen": "氢气",
+  "fluid.greenenergy.hydrogen": "氢气"
 }

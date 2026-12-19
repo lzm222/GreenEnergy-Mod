@@ -1,6 +1,6 @@
 # GreenEnergy Roadmap
 
-Current milestone: solar power (panel, array controller, recipes, game tests) complete on Fabric 1.20.1. Next: hydrogen chain.
+Current milestone: solar power and the hydrogen chain (fluid, tank, electrolyzer, generator) complete on Fabric 1.20.1. Next: geothermal.
 
 ## Completed
 
@@ -8,12 +8,12 @@ Current milestone: solar power (panel, array controller, recipes, game tests) co
 - [x] Solar array controller with horizontal arrays up to 64 panels
 - [x] Solar panel and array controller recipes with recipe advancements
 - [x] Game tests for solar generation (energy push, array shape, day/weather multipliers, sky light)
+- [x] Hydrogen fluid, storage tank, electrolyzer, and hydrogen generator with recipes and recipe advancements
+- [x] Game tests for hydrogen storage, electrolysis, and generation
 
 ## Planned content
 
-- [ ] Hydrogen production chain (electrolysis or equivalent)
-- [ ] Hydrogen storage
-- [ ] Hydrogen generator
+- [ ] In-world fluid rendering for the hydrogen tank (block entity renderer)
 - [ ] Geothermal probe / heat source detection
 - [ ] Geothermal generator
 - [ ] Solar panel tiers and upgrades

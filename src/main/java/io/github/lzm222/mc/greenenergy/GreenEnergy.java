@@ -2,6 +2,7 @@ package io.github.lzm222.mc.greenenergy;
 
 import io.github.lzm222.mc.greenenergy.registry.ModBlockEntities;
 import io.github.lzm222.mc.greenenergy.registry.ModBlocks;
+import io.github.lzm222.mc.greenenergy.registry.ModFluids;
 import io.github.lzm222.mc.greenenergy.registry.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -20,6 +21,7 @@ public final class GreenEnergy implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModFluids.register();
         ModBlocks.register();
         ModItems.register();
         ModBlockEntities.register();
@@ -28,6 +30,10 @@ public final class GreenEnergy implements ModInitializer {
                 .register(entries -> {
                     entries.accept(ModItems.SOLAR_PANEL);
                     entries.accept(ModItems.SOLAR_ARRAY_CONTROLLER);
+                    entries.accept(ModItems.HYDROGEN_TANK);
+                    entries.accept(ModItems.ELECTROLYZER);
+                    entries.accept(ModItems.HYDROGEN_GENERATOR);
+                    entries.accept(ModItems.HYDROGEN_BUCKET);
                 });
 
         LOGGER.info("Green Energy initialized");

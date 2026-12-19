@@ -14,7 +14,7 @@ Machine-specific setup is recorded in `AGENTS.local.md` (gitignored). Read it wh
 
 - Supported generation types: solar, hydrogen, geothermal.
 - Wind, hydro, and nuclear are explicitly out of scope for now. Do not add related blocks, items, recipes, or APIs unless the user explicitly asks for them.
-- Solar power (panel, array controller, recipes, game tests) is complete for Fabric 1.20.1. Further solar work and the next generation types are tracked in `TODO.md`.
+- Solar power (panel, array controller, recipes, game tests) is complete for Fabric 1.20.1. The hydrogen chain (fluid, tank, electrolyzer, generator, recipes, game tests) is implemented for Fabric 1.20.1. Further content and the next generation type (geothermal) are tracked in `TODO.md`.
 
 ## Branch and target matrix
 
@@ -96,6 +96,18 @@ Future `1.21.1` and `26.1` branches use Architectury:
 - Jade's own tooltips are client-side and not covered by game tests; verify changes with `runClient`.
 - Blocks with an energy buffer also expose a vanilla comparator signal (0-15) so redstone can read the fill level without Jade.
 
+## Hydrogen chain
+
+- Hydrogen is a fluid-only resource (`greenenergy:hydrogen`, Fabric Transfer API storage with `FluidConstants.BUCKET = 81000` droplets). It has no world block and never flows; the hydrogen bucket is a container for moving fluid and must not place hydrogen in the world.
+- Fluid buffers use `FluidBuffer` (a `SingleFluidStorage` accepting one variant) and persist through its `writeToTag` / `readFromTag` helpers. External pipes use `FilteringStorage` views; machine internals use `addInternal` / `removeInternal`.
+- Hydrogen tank: 8 buckets, hydrogen only.
+- Electrolyzer: 1 bucket of water + 4000 E becomes 1 bucket of hydrogen over 100 ticks (40 E/t, 810 droplets/t). Internal tanks hold 1 bucket of water and 1 bucket of hydrogen; the energy buffer holds 4000 E and is insert-only. Exposed fluid view accepts water and extracts hydrogen, never the reverse.
+- Hydrogen generator: 1 bucket of hydrogen becomes 3000 E over 100 ticks (30 E/t, 810 droplets/t). Internal tank holds 1 bucket and is insert-only; the energy buffer holds 10000 E and outputs up to 100 E/t. The electrolyzer to generator loop is deliberately lossy (25%); keep `GENERATION_PER_BUCKET < ENERGY_PER_BUCKET`.
+- Fluid and energy `SIDED` providers ignore direction and must also return the full storage for `direction == null` (Jade). The electrolyzer exposes energy and fluid on all sides.
+- Client-side rendering registers `FluidRenderHandlerRegistry` for hydrogen in `GreenEnergyClient`, backed by `assets/greenenergy/textures/block/hydrogen_still.png` and `hydrogen_flow.png` (block atlas sprites). Jade's fluid bar and future tank renderers depend on this; there is no in-world tank renderer yet.
+- Bucket interaction goes through `BucketInteraction` / `FluidStorageUtil.interactWithFluidStorage` on the server; client-side prediction consumes the click for `BucketItem` in hand so bucket item use cannot place fluid into the world.
+- Fabric Transfer API fluid classes are `@ApiStatus.Experimental`; expect changes when porting to 1.21.1+ and keep loader-specific storage in the Fabric module.
+
 ## Solar arrays
 
 - Only a `greenenergy:solar_array_controller` creates an array. Panels without a controller keep their standalone behavior.
@@ -119,7 +131,7 @@ Future `1.21.1` and `26.1` branches use Architectury:
 - `.\gradlew.bat runGameTest` runs the Fabric GameTests from `src/gametest` against a headless dedicated server. It exits non-zero on failure and writes a JUnit XML report to `build/gametest/greenenergy.xml`.
 - The game test mod (`greenenergy-gametest`) is a separate source set, uses its own `run-gametest/` directory, and is never packaged into the release jar. For the behaviour it covers, the tests are the source of truth.
 - Every game test class must also be listed in the `fabric-gametest` entrypoints of `src/gametest/resources/fabric.mod.json`; an unlisted class compiles but never runs.
-- Not covered by tests: server shutdown and chunk unloading, branch and toolchain rules, and the future NeoForge target.
+- Not covered by tests: server shutdown and chunk unloading, client rendering and Jade tooltips, branch and toolchain rules, and the future NeoForge target.
 
 ## Known pitfalls
 
